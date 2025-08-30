@@ -26,7 +26,7 @@ export default function Home() {
 					>
 						Read Docs
 					</a>
-					<Link href="/landing">
+					<Link href="/dashboard">
 						<button className="rounded-full bg-gray-200 px-5 py-3 font-semibold text-gray-900 no-underline transition hover:bg-gray-300">
 							View Example
 						</button>
