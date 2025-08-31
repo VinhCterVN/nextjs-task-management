@@ -24,7 +24,6 @@ import {
 } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
-import { ThemeToggle } from '@/components/theme-toggle';
 import { people } from '@/lib/people';
 import {
   Search,
@@ -34,7 +33,6 @@ import {
   BarChart3,
   MessageSquare,
   FileText,
-  Receipt,
   Settings,
   HelpCircle,
   User,
@@ -67,7 +65,6 @@ export default function DashboardLayout({
   projects,
   onAddProject,
 }: DashboardLayoutProps) {
-
   const { data, status } = useSession();
 
   const router = useRouter();
@@ -79,13 +76,7 @@ export default function DashboardLayout({
   if (status === 'loading') {
     return (
       <div className="flex items-center justify-center h-screen">
-        <Image
-          src="/images/loading.svg"
-          alt="Loading..."
-          width={100}
-          height={100}
-          color='blue'
-          />
+        <Image src="/images/loading.svg" alt="Loading..." width={100} height={100} color="blue" />
       </div>
     );
   }
@@ -163,7 +154,7 @@ export default function DashboardLayout({
 
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
-      <SmoothCursor/>
+      <SmoothCursor />
       {/* Sidebar */}
       <div className="w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col">
         <div className="p-6">
@@ -319,7 +310,7 @@ export default function DashboardLayout({
               </div>
 
               {/* <ThemeToggle /> */}
-              <AnimatedThemeToggler/>
+              <AnimatedThemeToggler />
 
               <Popover>
                 <PopoverTrigger asChild>

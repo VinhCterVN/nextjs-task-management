@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { LoginForm } from '@/components/login-form';
 import { GalleryVerticalEnd } from 'lucide-react';
@@ -7,8 +7,7 @@ import Image from 'next/image';
 import { redirect } from 'next/navigation';
 
 export default function LoginPage() {
-
-  const {status} = useSession();
+  const { status } = useSession();
   if (status === 'authenticated') redirect('/dashboard');
 
   return (

@@ -47,6 +47,9 @@ export const AnimatedThemeToggler = ({ className }: props) => {
       }
     );
   };
+
+  if (!mounted) return null;
+
   return (
     <button ref={buttonRef} onClick={changeTheme} className={cn(className)}>
       {theme === 'dark' ? <SunDim /> : <Moon />}

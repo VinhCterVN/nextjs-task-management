@@ -1,13 +1,12 @@
-
-import React from 'react'
+import React from 'react';
 
 export interface LoadingSpinnerProps {
-	size?: 'small' | 'medium' | 'large';
-	color?: 'default' | 'primary' | 'secondary';
+  size?: 'small' | 'medium' | 'large';
+  color?: 'default' | 'primary' | 'secondary';
 }
 
 const LoadingSpinner = ({ size = 'medium', color = 'default' }: LoadingSpinnerProps) => {
-	return (
+  return (
     <div className={`loading-spinner ${size} ${color}`}>
       <svg xmlns="http://www.w3.org/2000/svg" width={24} height={24} viewBox="0 0 24 24">
         <rect width={10} height={10} x={1} y={1} fill="currentColor" rx={1}>
@@ -115,6 +114,6 @@ const LoadingSpinner = ({ size = 'medium', color = 'default' }: LoadingSpinnerPr
       </svg>
     </div>
   );
-}
+};
 
-export default LoadingSpinner
+export default LoadingSpinner;

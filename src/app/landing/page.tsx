@@ -529,61 +529,61 @@ export default function LandingPage() {
 
       {/* Modal */}
       <Dialog open={isModalOpen} onOpenChange={(open) => !open && setIsModalOpen(false)}>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle className="text-2xl">Sign In to Continue</DialogTitle>
-              <DialogDescription>
-                Please enter your details below to sign in and access your account.
-              </DialogDescription>
-            </DialogHeader>
-            <div className="space-y-4 py-4">
-              <div className="space-y-2">
-                <Label htmlFor="modal-email">Email</Label>
-                <Input
-                  id="modal-email"
-                  type="email"
-                  placeholder="Enter your email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="dark:bg-gray-800/50 border-gray-700 focus:border-purple-500"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="modal-name">Password</Label>
-                <Input
-                  id="modal-name"
-                  type="password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Enter password"
-                  className="dark:bg-gray-800/50 border-gray-700 focus:border-purple-500"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    handleLogin();
-                  }}
-                />
-              </div>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-2xl">Sign In to Continue</DialogTitle>
+            <DialogDescription>
+              Please enter your details below to sign in and access your account.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="modal-email">Email</Label>
+              <Input
+                id="modal-email"
+                type="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="dark:bg-gray-800/50 border-gray-700 focus:border-purple-500"
+              />
             </div>
-            <DialogFooter>
-              <div className="flex justify-center items-center gap-3">
-                <Link href="auth/signin">
-                  <span className="text-blue-500 hover:underline text-sm">Move to Sign In</span>
-                </Link>
+            <div className="space-y-2">
+              <Label htmlFor="modal-name">Password</Label>
+              <Input
+                id="modal-name"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter password"
+                className="dark:bg-gray-800/50 border-gray-700 focus:border-purple-500"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleLogin();
+                }}
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <div className="flex justify-center items-center gap-3">
+              <Link href="auth/signin">
+                <span className="text-blue-500 hover:underline text-sm">Move to Sign In</span>
+              </Link>
 
-                <Button variant="outline" onClick={() => setIsModalOpen(false)}>
-                  Cancel
-                </Button>
-                <Button
-                  className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700"
-                  onClick={() => {
-                    handleLogin();
-                  }}
-                >
-                  Sign In
-                </Button>
-              </div>
-            </DialogFooter>
-          </DialogContent>
+              <Button variant="outline" onClick={() => setIsModalOpen(false)}>
+                Cancel
+              </Button>
+              <Button
+                className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700"
+                onClick={() => {
+                  handleLogin();
+                }}
+              >
+                Sign In
+              </Button>
+            </div>
+          </DialogFooter>
+        </DialogContent>
       </Dialog>
     </div>
   );

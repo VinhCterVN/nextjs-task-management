@@ -9,7 +9,7 @@ import { redirect } from 'next/navigation';
 export default function Register() {
   const { status } = useSession();
   console.log(status);
-  
+
   if (status === 'authenticated') redirect('/dashboard');
 
   return (

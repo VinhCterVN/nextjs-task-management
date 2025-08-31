@@ -10,7 +10,6 @@ import { signIn, useSession } from 'next-auth/react';
 import LoadingSpinner from './loading-spinner';
 
 export function LoginForm({ className, ...props }: React.ComponentPropsWithoutRef<'form'>) {
-
   const { status } = useSession();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
