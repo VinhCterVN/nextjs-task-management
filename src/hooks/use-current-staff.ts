@@ -1,9 +1,15 @@
 'use client';
 
-import { useStaff } from '@/contexts/staff-context';
+import { StaffTask, useStaff } from '@/contexts/staff-context';
 
 export function useCurrentStaff() {
   const { staff, loading, error, refetch } = useStaff();
+
+  const setStaffTasks = (tasks: StaffTask[]) => {
+    if (staff) {
+      staff.tasks = tasks
+    }
+  };
 
   return {
     staff,
@@ -22,5 +28,6 @@ export function useCurrentStaff() {
     projects: staff?.projects || [],
     tasks: staff?.tasks || [],
     notes: staff?.notes || [],
+    setStaffTasks,
   };
 }

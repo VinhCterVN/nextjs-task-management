@@ -47,44 +47,48 @@ model VerificationToken {
 }
 
 model Staff {
-  id        Int       @id @default(autoincrement())
-  userId    String    @unique
-  name      String
-  email     String    @unique
-  imageUrl  String?
-  role      Role
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  user      User      @relation(fields: [userId], references: [id])
-  tasks     Task[]    @relation("StaffTasks")
-  projects  Project[]
-  teams     Team[]
-  teamId    Int?
-  notes     Note[]
+  id                  Int                   @id @default(autoincrement())
+  userId              String                @unique
+  name                String
+  email               String                @unique
+  imageUrl            String?
+  role                Role
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+  user                User                  @relation(fields: [userId], references: [id])
+  tasks               Task[]                @relation("StaffTasks")
+  projects            Project[]
+  teams               Team[]
+  teamId              Int?
+  notes               Note[]
+  Message             Message[]
+  StaffOnConversation StaffOnConversation[]
 
   @@map("staff")
 }
 
 model Team {
-  id        Int      @id @default(autoincrement())
-  name      String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  staff     Staff[]
+  id           Int            @id @default(autoincrement())
+  name         String
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  staff        Staff[]
+  Conversation Conversation[]
 
   @@map("teams")
 }
 
 model Project {
-  id          Int       @id @default(autoincrement())
-  name        String
-  description String
-  startDate   DateTime
-  endDate     DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  tasks       Task[]
-  staff       Staff[] // implicit M2M
+  id           Int            @id @default(autoincrement())
+  name         String
+  description  String
+  startDate    DateTime
+  endDate      DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  tasks        Task[]
+  staff        Staff[] // implicit M2M
+  Conversation Conversation[]
 
   @@map("projects")
 }
@@ -110,14 +114,67 @@ model Task {
 }
 
 model Note {
-  id        Int      @id @default(autoincrement())
-  content   String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  staffId   Int
-  staff     Staff    @relation(fields: [staffId], references: [id])
+  id          Int      @id @default(autoincrement())
+  content     String
+  description String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  staffId     Int
+  staff       Staff    @relation(fields: [staffId], references: [id])
 
   @@map("notes")
+}
+
+model Conversation {
+  id           Int                   @id @default(autoincrement())
+  type         ChatType              @default(direct)
+  name         String? // chỉ dùng cho group chat (project / team)
+  createdAt    DateTime              @default(now())
+  updatedAt    DateTime              @updatedAt
+  messages     Message[]
+  participants StaffOnConversation[]
+
+  // Optional links to team or project if this is group chat
+  teamId    Int?
+  projectId Int?
+  team      Team?    @relation(fields: [teamId], references: [id])
+  project   Project? @relation(fields: [projectId], references: [id])
+
+  @@map("conversations")
+}
+
+model Message {
+  id             Int      @id @default(autoincrement())
+  content        String
+  createdAt      DateTime @default(now())
+  senderId       Int
+  conversationId Int
+
+  sender       Staff        @relation(fields: [senderId], references: [id])
+  conversation Conversation @relation(fields: [conversationId], references: [id])
+
+  @@index([conversationId])
+  @@map("messages")
+}
+
+model StaffOnConversation {
+  id             Int      @id @default(autoincrement())
+  staffId        Int
+  conversationId Int
+  joinedAt       DateTime @default(now())
+
+  staff        Staff        @relation(fields: [staffId], references: [id])
+  conversation Conversation @relation(fields: [conversationId], references: [id])
+
+  @@unique([staffId, conversationId])
+  @@index([conversationId])
+  @@map("staff_on_conversations")
+}
+
+enum ChatType {
+  direct // 1–1 chat
+  team // chat trong team
+  project // chat trong project
 }
 
 enum Role {

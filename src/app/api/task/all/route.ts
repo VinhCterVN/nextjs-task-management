@@ -21,6 +21,7 @@ export const GET = async (req: Request) => {
   const skip = (page - 1) * pageSize;
   const tasks = await prisma.task.findMany({
     where: { assignedTo: staffId },
+    include: { project: true },
     skip,
     take: pageSize,
     orderBy: { createdAt: 'desc' },

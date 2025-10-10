@@ -50,6 +50,7 @@ import { AnimatedThemeToggler } from './magicui/animated-theme-toggler';
 import { useStaff } from '@/contexts/staff-context';
 import { notifications } from '@/docs/notifications';
 import { colorOptions } from '@/docs/colorOptions';
+import MyIcon from '@/assets/loading.svg'
 
 interface Project {
   id: string;
@@ -80,7 +81,8 @@ export default function DashboardLayout({
   if (status === 'loading' || staffLoading) {
     return (
       <div className="flex items-center justify-center h-screen">
-        <Image src="/images/loading.svg" alt="Loading..." width={100} height={100} color="blue" />
+        <MyIcon className="size-[7.5rem]" />
+
       </div>
     );
   }

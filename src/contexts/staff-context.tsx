@@ -4,6 +4,19 @@ import React, { createContext, useContext, ReactNode } from 'react';
 import { useSession } from 'next-auth/react';
 import { useQuery } from '@tanstack/react-query';
 
+export interface StaffTask {
+  id: number;
+  title: string;
+  description: string;
+  status: 'todo' | 'in_progress' | 'done';
+  priority: 'low' | 'medium' | 'high';
+  dueDate?: Date;
+  project?: { 
+    id: number;
+    name: string;
+  };
+}
+
 interface Staff {
   id: number;
   userId: string;
@@ -29,18 +42,7 @@ interface Staff {
     name: string;
     description: string;
   }>;
-  tasks: Array<{
-    id: number;
-    title: string;
-    description: string;
-    status: 'todo' | 'in_progress' | 'done';
-    priority: 'low' | 'medium' | 'high';
-    dueDate?: Date;
-    project?: {
-      id: number;
-      name: string;
-    };
-  }>;
+  tasks: Array<StaffTask>;
   notes: Array<{
     id: number;
     content: string;
@@ -66,7 +68,7 @@ export function StaffProvider({ children }: { children: ReactNode }) {
     isLoading,
     refetch,
   } = useQuery<Staff | null, Error>({
-    queryKey: ['staff', session?.user?.email],
+    queryKey: ['currentStaff', session?.user?.email],
     queryFn: async () => {
       if (status === 'loading') return null;
       if (!session?.user?.email) return null;

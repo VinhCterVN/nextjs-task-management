@@ -3,8 +3,6 @@
 import { useState } from 'react';
 import NotesSection from '@/components/notes-section';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   DropdownMenu,
@@ -12,7 +10,6 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { people } from '@/lib/people';
 import {
   Share,
   ChevronDown,
@@ -22,7 +19,6 @@ import {
   CheckCircle,
   BarChart3,
   Calendar,
-  MessageSquare,
   Plus,
   MoreHorizontal,
   Edit3,
@@ -43,29 +39,14 @@ import {
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from 'sonner';
-
-interface Note {
-  id: string;
-  title: string;
-  description: string;
-  completed: boolean;
-}
-
-interface Task {
-  id: number;
-  name: string;
-  comments: number;
-  likes: number;
-  assigneeId: string;
-  status: string;
-  statusColor: string;
-}
+import { Note } from '@/lib/interfaces';
+import { StaffTask } from '@/contexts/staff-context';
 
 export default function MyTaskPage() {
-  
-  const { staffName, staffId, tasks: staffTasks, projects: staffProjects } = useCurrentStaff();
-  const [addingTask, setAddingTask] = useState(false);
   const queryClient = useQueryClient();
+  const { staffName, staffId, projects: staffProjects } = useCurrentStaff();
+  const [addingTask, setAddingTask] = useState(false);
+
   const { data: tasksData } = useQuery({
     queryKey: ['tasks', staffId],
     queryFn: async () => {
@@ -77,6 +58,9 @@ export default function MyTaskPage() {
     enabled: !!staffId,
     refetchOnWindowFocus: false,
   });
+
+  // Use tasks from React Query for reactive updates
+  const tasks = tasksData?.tasks || [];
 
   const [notes, setNotes] = useState<Note[]>([
     {
@@ -106,13 +90,11 @@ export default function MyTaskPage() {
   const [currentWeekStart, setCurrentWeekStart] = useState(() => {
     const today = new Date();
     const day = today.getDay();
-    const diff = today.getDate() - day + (day === 0 ? -6 : 1); 
+    const diff = today.getDate() - day + (day === 0 ? -6 : 1);
     const monday = new Date(today.setDate(diff));
     monday.setHours(0, 0, 0, 0);
     return monday;
   });
-
-  const [tasks] = useState<Task[]>();
 
   const [newTitle, setNewTitle] = useState('');
   const [newDescription, setNewDescription] = useState('');
@@ -150,22 +132,12 @@ export default function MyTaskPage() {
 
   const formatDateKey = (d: Date) => d.toISOString().split('T')[0];
 
-  interface ApiTask {
-    id: number;
-    title: string;
-    status: string;
-    dueDate: string | null;
-  }
-  const allTasks: Array<{ id: number; title: string; status: string; dueDate: string | null }> = (
-    tasksData?.tasks || []
-  ).map((t: ApiTask) => ({ id: t.id, title: t.title, status: t.status, dueDate: t.dueDate }));
-
   const groupedByDay: Record<string, Array<{ id: number; title: string; status: string }>> = {};
   for (const day of nextSevenDays) {
     const key = formatDateKey(day);
     const dayTasks: Array<{ id: number; title: string; status: string }> = [];
 
-    for (const t of allTasks) {
+    for (const t of tasks) {
       const due = t.dueDate ? new Date(t.dueDate) : null;
       if (due) due.setHours(0, 0, 0, 0);
       const isDone = t.status === 'done';
@@ -219,8 +191,6 @@ export default function MyTaskPage() {
     }
   };
 
-  const handleChangeAssignee = () => {};
-
   const getCurrentWeekDays = () => {
     const days = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
     return days.map((day, index) => {
@@ -242,10 +212,7 @@ export default function MyTaskPage() {
     });
   };
 
-  const currentTasks = (tasks && tasks[selectedTimePeriod as keyof typeof tasks]) || [];
-
-  
-  const tasksAfterSelectedDate = allTasks.filter((task) => {
+  const tasksAfterSelectedDate = tasks.filter((task: StaffTask) => {
     if (!task.dueDate) return false;
     const taskDueDate = new Date(task.dueDate);
     taskDueDate.setHours(0, 0, 0, 0);
@@ -301,14 +268,14 @@ export default function MyTaskPage() {
           <div className="flex items-center">
             <CheckCircle className="w-4 h-4 mr-2 text-gray-500 dark:text-gray-400" />
             <span className="font-semibold text-gray-900 dark:text-white">
-              {staffTasks.filter((task) => task.status === 'done').length}
+              {tasks.filter((task: StaffTask) => task.status === 'done').length}
             </span>
             <span className="text-sm text-gray-500 dark:text-gray-400 ml-1">Tasks Completed</span>
           </div>
           <div className="flex items-center">
             <Zap className="w-4 h-4 mr-2 text-gray-500 dark:text-gray-400" />
             <span className="font-semibold text-gray-900 dark:text-white">
-              {staffTasks.filter((task) => task.status === 'in_progress').length}
+              {tasks.filter((task: StaffTask) => task.status === 'todo' || task.status === 'in_progress').length}
             </span>
             <span className="text-sm text-gray-500 dark:text-gray-400 ml-1">Tasks In-progress</span>
           </div>
@@ -434,85 +401,6 @@ export default function MyTaskPage() {
                     Status
                   </div>
                 </div>
-
-                {/* Task Rows */}
-                {currentTasks &&
-                  (currentTasks as Task[]).map((task: Task) => {
-                    const assignee = people.find((p) => p.id === task.assigneeId) || people[0];
-                    return (
-                      <div
-                        key={task.id}
-                        className="grid grid-cols-12 gap-4 items-center py-3 border-b border-gray-100 dark:border-gray-700 last:border-b-0"
-                      >
-                        <div className="col-span-6">
-                          <div className="flex items-center">
-                            <CheckCircle className="w-4 h-4 mr-3 text-gray-400 dark:text-gray-500" />
-                            <span className="text-sm font-medium text-gray-900 dark:text-white">
-                              {task.name}
-                            </span>
-                            <div className="flex items-center ml-4 space-x-2">
-                              <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center">
-                                <MessageSquare className="w-3 h-3 mr-1" />
-                                {task.comments}
-                              </span>
-                              <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center">
-                                ♥ {task.likes}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                        <div className="col-span-3">
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <div className="flex items-center cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 rounded p-1">
-                                <Avatar className="w-6 h-6 mr-2">
-                                  <AvatarImage src={assignee.imageURL || '/placeholder.svg'} />
-                                  <AvatarFallback className="bg-gray-200 dark:bg-gray-600 text-gray-900 dark:text-white">
-                                    {assignee.name
-                                      .split(' ')
-                                      .map((n) => n[0])
-                                      .join('')}
-                                  </AvatarFallback>
-                                </Avatar>
-                                <span className="text-sm text-gray-700 dark:text-gray-300">
-                                  {assignee.name}
-                                </span>
-                                <ChevronDown className="w-3 h-3 ml-1" />
-                              </div>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
-                              {people.map((person) => (
-                                <DropdownMenuItem
-                                  key={person.id}
-                                  onClick={handleChangeAssignee}
-                                  className="text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700"
-                                >
-                                  <Avatar className="w-5 h-5 mr-2">
-                                    <AvatarImage src={person.imageURL || '/placeholder.svg'} />
-                                    <AvatarFallback className="bg-gray-200 dark:bg-gray-600 text-gray-900 dark:text-white">
-                                      {person.name
-                                        .split(' ')
-                                        .map((n) => n[0])
-                                        .join('')}
-                                    </AvatarFallback>
-                                  </Avatar>
-                                  <div className="flex flex-col">
-                                    <span className="text-sm">{person.name}</span>
-                                    <span className="text-xs text-gray-500 dark:text-gray-400">
-                                      {person.email}
-                                    </span>
-                                  </div>
-                                </DropdownMenuItem>
-                              ))}
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </div>
-                        <div className="col-span-3">
-                          <Badge className={task.statusColor}>{task.status}</Badge>
-                        </div>
-                      </div>
-                    );
-                  })}
               </div>
             </CardContent>
           </Card>
@@ -566,7 +454,7 @@ export default function MyTaskPage() {
                   Tasks due after {format(selectedDate, 'MMM dd, yyyy')}:
                 </div>
                 {currentScheduleItems.length > 0 ? (
-                  currentScheduleItems.map((item) => {
+                  currentScheduleItems.map((item: StaffTask) => {
                     const done = item.status === 'done';
                     const dueDate = item.dueDate ? new Date(item.dueDate) : null;
                     return (
