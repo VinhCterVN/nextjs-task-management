@@ -60,8 +60,7 @@ export const PUT = async (req: NextRequest) => {
       where: { id: staffId },
       data: updateData,
       include: {
-        user: true,
-        teams: true,
+        user: true
       },
     });
 
@@ -73,7 +72,7 @@ export const PUT = async (req: NextRequest) => {
         email: updatedStaff.email,
         role: updatedStaff.role,
         teamId: updatedStaff.teamId,
-        teamName: updatedStaff.teams[0]?.name,
+        teamName: updatedStaff.teamId ? (await prisma.team.findUnique({ where: { id: updatedStaff.teamId } }))?.name : null,
         imageUrl: updatedStaff.imageUrl,
         createdAt: updatedStaff.createdAt,
         updatedAt: updatedStaff.updatedAt,

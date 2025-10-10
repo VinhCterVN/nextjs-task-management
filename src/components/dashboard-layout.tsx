@@ -42,15 +42,14 @@ import {
   Import,
   CheckCircle,
   Users,
+  Group,
 } from 'lucide-react';
 import { signOut, useSession } from 'next-auth/react';
-import Image from 'next/image';
-import { SmoothCursor } from './ui/smooth-cursor';
 import { AnimatedThemeToggler } from './magicui/animated-theme-toggler';
 import { useStaff } from '@/contexts/staff-context';
 import { notifications } from '@/docs/notifications';
 import { colorOptions } from '@/docs/colorOptions';
-import MyIcon from '@/assets/loading.svg'
+import MyIcon from '@/assets/loading.svg';
 
 interface Project {
   id: string;
@@ -82,7 +81,6 @@ export default function DashboardLayout({
     return (
       <div className="flex items-center justify-center h-screen">
         <MyIcon className="size-[7.5rem]" />
-
       </div>
     );
   }
@@ -100,7 +98,6 @@ export default function DashboardLayout({
     );
   }
 
-  // Use real staff data or fallback to hardcoded user
   const currentUser = staff
     ? {
         name: staff.name,
@@ -114,6 +111,7 @@ export default function DashboardLayout({
     { name: 'Projects', icon: FileText, path: '/projects' },
     { name: 'My Task', icon: CheckCircle, path: '/my_task' },
     { name: 'People', icon: Users, path: '/people' },
+    { name: 'Teams', icon: Group, path: '/teams' },
     { name: 'Chats', icon: MessageSquare, path: '/chats' },
     { name: 'Documents', icon: FileText, path: '/documents' },
   ];
@@ -147,6 +145,7 @@ export default function DashboardLayout({
 
         <nav className="flex-1 px-4">
           {sidebarItems.map((item) => (
+            staff && staff.role === 'employee' && item.name === "Projects" ? null : 
             <button
               key={item.name}
               onClick={() => router.push(item.path)}

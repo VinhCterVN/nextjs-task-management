@@ -24,14 +24,12 @@ export default function StaffProfilePage() {
     refetch,
     isAdmin,
     isManager,
-    isEmployee,
     staffName,
     staffEmail,
     staffImage,
     teamName,
     projects,
     tasks,
-    notes,
   } = useCurrentStaff();
 
   if (loading) {

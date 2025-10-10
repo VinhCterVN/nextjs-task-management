@@ -18,13 +18,7 @@ export const GET = async () => {
       },
       include: {
         user: true,
-        teams: true,
         projects: true,
-        tasks: {
-          include: {
-            project: true,
-          },
-        },
         notes: true,
       },
     });

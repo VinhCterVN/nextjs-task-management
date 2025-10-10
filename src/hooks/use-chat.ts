@@ -211,12 +211,16 @@ export function useTeamChat() {
       const response = await fetch(`/api/chat/team?teamId=${teamId}`);
 
       if (!response.ok) {
+        console.error('Response not ok:', response.statusText);
+        const errorText = await response.text();
+        console.error('Error details:', errorText);
         throw new Error('Failed to get team chat');
       }
 
       const data = await response.json();
       return data.conversation;
     } catch (err) {
+      console.error('Error fetching team chat:', err);
       setError(err instanceof Error ? err.message : 'Failed to get team chat');
       throw err;
     } finally {

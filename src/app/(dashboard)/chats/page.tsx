@@ -1,6 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -29,8 +30,6 @@ import {
   Info,
   Users,
   ImageIcon,
-  Check,
-  CheckCheck,
   MessageCircle,
   Plus,
 } from 'lucide-react';
@@ -41,7 +40,9 @@ export default function ChatsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [newMessage, setNewMessage] = useState('');
   const [showNewChatModal, setShowNewChatModal] = useState(false);
+  const [isInitializingChat, setIsInitializingChat] = useState(false);
 
+  const searchParams = useSearchParams();
   const { staff: currentStaff, loading: staffLoading } = useCurrentStaff();
 
   const {
@@ -71,6 +72,72 @@ export default function ChatsPage() {
       setMessages((prev) => [...prev, message]);
     },
   });
+
+  // Handle URL parameters to create/find conversations
+  useEffect(() => {
+    if (!currentStaff || conversationsLoading || !searchParams) return;
+
+    const userId = searchParams.get('userId');
+    const projectId = searchParams.get('projectId');
+    const teamId = searchParams.get('teamId');
+
+    if (userId || projectId || teamId) {
+      handleCreateOrFindConversation({ userId, projectId, teamId });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentStaff, conversationsLoading, searchParams]);
+
+  const handleCreateOrFindConversation = async ({
+    userId,
+    projectId,
+    teamId,
+  }: {
+    userId?: string | null;
+    projectId?: string | null;
+    teamId?: string | null;
+  }) => {
+    setIsInitializingChat(true);
+    try {
+      let response;
+
+      if (userId) {
+        // Create or find direct conversation
+        response = await fetch('/api/chat/direct', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ targetStaffId: parseInt(userId) }),
+        });
+      } else if (projectId) {
+        // Create or find project conversation
+        response = await fetch('/api/chat/project', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ projectId: parseInt(projectId) }),
+        });
+      } else if (teamId) {
+        // Create or find team conversation
+        response = await fetch('/api/chat/team', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ teamId: parseInt(teamId) }),
+        });
+      }
+
+      if (response?.ok) {
+        const data = await response.json();
+        setSelectedChatId(data.conversationId);
+        // Refetch conversations to include the new/found one
+        refetchConversations();
+
+        // Clear URL parameters
+        window.history.replaceState({}, '', '/chats');
+      }
+    } catch (error) {
+      console.error('Failed to create/find conversation:', error);
+    } finally {
+      setIsInitializingChat(false);
+    }
+  };
 
   const filteredConversations = currentStaff
     ? sortConversationsByActivity(filterConversations(conversations, searchQuery, currentStaff.id))
@@ -106,7 +173,7 @@ export default function ChatsPage() {
   };
 
   // Show loading state
-  if (staffLoading || conversationsLoading) {
+  if (staffLoading || conversationsLoading || isInitializingChat) {
     return (
       <div className="flex h-[calc(100vh-120px)] items-center justify-center">
         <div className="text-center">
@@ -114,7 +181,7 @@ export default function ChatsPage() {
             <MessageCircle className="w-8 h-8 text-gray-400 dark:text-gray-500" />
           </div>
           <h3 className="text-lg font-medium text-gray-900 dark:text-white mb-2">
-            Loading conversations...
+            {isInitializingChat ? 'Creating conversation...' : 'Loading conversations...'}
           </h3>
         </div>
       </div>
@@ -378,9 +445,16 @@ export default function ChatsPage() {
                         key={message.id}
                         className={`flex ${isCurrentUser ? 'justify-end' : 'justify-start'}`}
                       >
-                        <div className={`flex items-end space-x-2 max-w-xs lg:max-w-md`}>
-                          {!isCurrentUser && (
-                            <Avatar className="w-8 h-8">
+                        <div
+                          className={`flex ${isCurrentUser ? 'justify-end' : 'justify-start'} w-full`}
+                        >
+                          <div
+                            className={`flex space-x-2 max-w-xs lg:max-w-md ${
+                              isCurrentUser ? 'flex-row-reverse space-x-reverse' : ''
+                            }`}
+                          >
+                            {/* Avatar */}
+                            <Avatar className={`w-8 h-8 flex-shrink-0 ${selectedConversation.type !== 'direct' && 'self-center mb-2'} mt-[2px]`}>
                               <AvatarImage src={message.sender?.imageUrl || '/placeholder.svg'} />
                               <AvatarFallback className="bg-gray-200 dark:bg-gray-600 text-gray-900 dark:text-white text-xs">
                                 {senderName
@@ -389,28 +463,37 @@ export default function ChatsPage() {
                                   .join('')}
                               </AvatarFallback>
                             </Avatar>
-                          )}
-                          <div
-                            className={`flex flex-col ${isCurrentUser ? 'items-end' : 'items-start'}`}
-                          >
-                            {!isCurrentUser && selectedConversation.type !== 'direct' && (
-                              <span className="text-xs text-gray-500 dark:text-gray-400 mb-1 px-3">
-                                {senderName}
-                              </span>
-                            )}
+
+                            {/* Chat bubble container */}
                             <div
-                              className={`rounded-2xl px-4 py-2 ${
-                                isCurrentUser
-                                  ? 'bg-blue-500 text-white'
-                                  : 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-600'
-                              }`}
+                              className={`flex flex-col ${
+                                isCurrentUser ? 'items-end' : 'items-start'
+                              } w-full`}
                             >
-                              <p className="text-sm">{message.content}</p>
-                            </div>
-                            <div
-                              className={`flex items-center space-x-1 mt-1 ${isCurrentUser ? 'flex-row-reverse space-x-reverse' : ''}`}
-                            >
-                              <span className="text-xs text-gray-500 dark:text-gray-400">
+                              {/* Tên người gửi (chỉ hiện khi là chat nhóm và không phải current user) */}
+                              {!isCurrentUser && selectedConversation.type !== 'direct' && (
+                                <span className="text-xs text-gray-500 dark:text-gray-400 mb-1 leading-none pl-1">
+                                  {senderName}
+                                </span>
+                              )}
+
+                              {/* Nội dung tin nhắn */}
+                              <div
+                                className={`rounded-2xl px-4 py-2 break-words ${
+                                  isCurrentUser
+                                    ? 'bg-blue-500 text-white'
+                                    : 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-600'
+                                }`}
+                              >
+                                <p className="text-sm">{message.content}</p>
+                              </div>
+
+                              {/* Timestamp */}
+                              <span
+                                className={`text-xs text-gray-500 dark:text-gray-400 mt-1 ${
+                                  isCurrentUser ? 'text-right pr-1' : 'text-left pl-1'
+                                }`}
+                              >
                                 {formatMessageTimestamp(message.createdAt)}
                               </span>
                             </div>

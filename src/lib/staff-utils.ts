@@ -45,9 +45,6 @@ export async function createStaffWithDefaults(data: CreateStaffData) {
   });
 }
 
-/**
- * Create user and staff in a single transaction
- */
 export async function createUserWithStaff(
   userData: {
     name: string;
@@ -64,11 +61,10 @@ export async function createUserWithStaff(
         name: userData.name,
         email: userData.email,
         passwordHash: userData.passwordHash,
-        image: userData.imageUrl !== undefined ? userData.imageUrl : null,
+        image: userData.imageUrl ?? "https://i.pravatar.cc/150?u=" + encodeURIComponent(userData.email),
       },
     });
 
-    // Create the staff record with defaults
     const defaults = getStaffDefaults();
     const staff = await tx.staff.create({
       data: {
@@ -77,7 +73,7 @@ export async function createUserWithStaff(
         userId: user.id,
         role: staffData?.role || defaults.role,
         teamId: staffData?.teamId !== undefined ? staffData.teamId : defaults.teamId,
-        imageUrl: staffData?.imageUrl !== undefined ? staffData.imageUrl : defaults.imageUrl,
+        imageUrl: staffData?.imageUrl ?? "https://i.pravatar.cc/150?u=" + encodeURIComponent(userData.email),
       },
     });
 
@@ -85,9 +81,6 @@ export async function createUserWithStaff(
   });
 }
 
-/**
- * Update staff role (for admin use)
- */
 export async function updateStaffRole(staffId: number, newRole: Role) {
   return await prisma.staff.update({
     where: { id: staffId },
@@ -95,9 +88,6 @@ export async function updateStaffRole(staffId: number, newRole: Role) {
   });
 }
 
-/**
- * Assign staff to a team
- */
 export async function assignStaffToTeam(staffId: number, teamId: number) {
   return await prisma.staff.update({
     where: { id: staffId },
@@ -105,9 +95,6 @@ export async function assignStaffToTeam(staffId: number, teamId: number) {
   });
 }
 
-/**
- * Remove staff from team
- */
 export async function removeStaffFromTeam(staffId: number) {
   return await prisma.staff.update({
     where: { id: staffId },

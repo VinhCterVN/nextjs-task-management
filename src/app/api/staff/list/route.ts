@@ -15,7 +15,6 @@ export const GET = async () => {
     const staffList = await prisma.staff.findMany({
       include: {
         user: true,
-        teams: true,
         _count: { select: { projects: true, tasks: true, notes: true } },
       },
       orderBy: [{ role: 'asc' }, { teamId: 'asc' }, { name: 'asc' }],
@@ -28,7 +27,6 @@ export const GET = async () => {
       role: s.role,
       imageUrl: s.imageUrl,
       teamId: s.teamId,
-      team: s.teams.length > 0 ? { id: s.teams[0].id,  name: s.teams[0].name } : null,
       createdAt: s.createdAt,
       updatedAt: s.updatedAt,
       stats: {

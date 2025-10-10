@@ -42,18 +42,14 @@ export function RegisterForm({ className, ...props }: React.ComponentPropsWithou
       });
 
       if (res.status === 201) {
-        const signInResult = await signIn('credentials', {
+        await signIn('credentials', {
           email,
           password,
-          redirect: false,
+          redirect: true,
+          callbackUrl: '/dashboard',
         });
 
-        if (signInResult?.ok) {
           toast.success('Signed in successfully');
-          router.push('/dashboard');
-        } else {
-          toast.error('Failed to sign in automatically. Please sign in manually.');
-        }
       } else {
         const errorText = await res.text();
         toast.error(`Failed to create account: ${errorText}`);

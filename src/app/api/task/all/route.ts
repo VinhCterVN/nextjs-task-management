@@ -19,15 +19,87 @@ export const GET = async (req: Request) => {
   const page = parseInt(url.searchParams.get('page') || '1', 10);
   const pageSize = parseInt(url.searchParams.get('pageSize') || '10', 10);
   const skip = (page - 1) * pageSize;
-  const tasks = await prisma.task.findMany({
+
+  // Get tasks assigned directly to the staff
+  const directTasks = await prisma.task.findMany({
     where: { assignedTo: staffId },
-    include: { project: true },
+    include: {
+      project: {
+        select: {
+          id: true,
+          name: true,
+          description: true,
+        },
+      },
+    },
     skip,
     take: pageSize,
     orderBy: { createdAt: 'desc' },
   });
-  const total = await prisma.task.count({ where: { assignedTo: staffId } });
-  return NextResponse.json({ tasks, total });
+
+  // Get projects that the staff is part of
+  const staffProjects = await prisma.project.findMany({
+    where: {
+      staff: {
+        some: {
+          id: staffId,
+        },
+      },
+    },
+    select: {
+      id: true,
+      name: true,
+      description: true,
+      tasks: {
+        include: {
+          staff: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+            },
+          },
+          project: {
+            select: {
+              id: true,
+              name: true,
+              description: true,
+            },
+          },
+        },
+        orderBy: { createdAt: 'desc' },
+      },
+    },
+  });
+
+  // Flatten project tasks and filter out tasks already assigned to this staff (to avoid duplicates)
+  const projectTasks = staffProjects.flatMap((project) =>
+    project.tasks.filter((task) => task.assignedTo !== staffId)
+  );
+
+  // Combine and sort all tasks
+  const allTasks = [...directTasks, ...projectTasks].sort(
+    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+  );
+
+  // Apply pagination to combined results
+  const paginatedTasks = allTasks.slice(skip, skip + pageSize);
+
+  const directTotal = await prisma.task.count({ where: { assignedTo: staffId } });
+  const projectTasksTotal = projectTasks.length;
+  const total = directTotal + projectTasksTotal;
+
+  return NextResponse.json({
+    tasks: paginatedTasks,
+    total,
+    directTasks: directTotal,
+    projectTasks: projectTasksTotal,
+    joinedProjects: staffProjects.map((p) => ({
+      id: p.id,
+      name: p.name,
+      description: p.description,
+    })),
+  });
 };
 
 export const POST = async (req: NextRequest) => {

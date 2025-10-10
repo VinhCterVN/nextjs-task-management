@@ -24,6 +24,8 @@ import {
   Edit3,
   Users,
   Zap,
+  FolderPlus,
+  CheckSquare,
 } from 'lucide-react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
@@ -275,7 +277,11 @@ export default function MyTaskPage() {
           <div className="flex items-center">
             <Zap className="w-4 h-4 mr-2 text-gray-500 dark:text-gray-400" />
             <span className="font-semibold text-gray-900 dark:text-white">
-              {tasks.filter((task: StaffTask) => task.status === 'todo' || task.status === 'in_progress').length}
+              {
+                tasks.filter(
+                  (task: StaffTask) => task.status === 'todo' || task.status === 'in_progress'
+                ).length
+              }
             </span>
             <span className="text-sm text-gray-500 dark:text-gray-400 ml-1">Tasks In-progress</span>
           </div>
@@ -288,6 +294,56 @@ export default function MyTaskPage() {
           </div>
         </div>
       </div>
+
+      {/* Joined Projects Section */}
+      {tasksData?.joinedProjects && tasksData.joinedProjects.length > 0 && (
+        <div className="mb-8">
+          <Card className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700">
+            <CardHeader>
+              <CardTitle className="text-xl font-semibold text-gray-900 dark:text-white flex items-center">
+                <FolderPlus className="w-5 h-5 mr-2" />
+                My Projects
+              </CardTitle>
+              <p className="text-gray-600 dark:text-gray-400">
+                Projects you are part of ({tasksData.joinedProjects.length})
+              </p>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {tasksData.joinedProjects.map(
+                  (project: { id: number; name: string; description: string }) => (
+                    <div
+                      key={project.id}
+                      className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
+                    >
+                      <h4 className="font-medium text-gray-900 dark:text-white mb-2">
+                        {project.name}
+                      </h4>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
+                        {project.description}
+                      </p>
+                      <div className="mt-3 flex items-center text-xs text-gray-500">
+                        <CheckSquare className="w-3 h-3 mr-1" />
+                        <span>
+                          {
+                            tasks.filter((task: StaffTask) => task.project?.id === project.id)
+                              .length
+                          }{' '}
+                          task
+                          {tasks.filter((task: StaffTask) => task.project?.id === project.id)
+                            .length !== 1
+                            ? 's'
+                            : ''}
+                        </span>
+                      </div>
+                    </div>
+                  )
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-y-6">
         <Dialog open={addingTask} onOpenChange={setAddingTask}>

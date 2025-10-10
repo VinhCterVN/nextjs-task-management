@@ -52,9 +52,10 @@ export function NewChatModal({ isOpen, onClose, onConversationCreated }: NewChat
   // Fetch teams (mock data for now)
   const fetchTeams = async () => {
     try {
-      const teams = await axios.get('/api/team/list');
+      const teams = await axios.get('/api/team/chat_list');
       if (teams.status === 200) {
-        setTeamList(teams.data.teams);
+        console.log(teams.data);
+        setTeamList(teams.data);
       }
     } catch (error) {
       console.error('Error fetching teams:', error);
@@ -132,11 +133,11 @@ export function NewChatModal({ isOpen, onClose, onConversationCreated }: NewChat
       staff.id !== currentStaff?.id && staff.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const filteredTeams = teamList.filter((team) =>
+  const filteredTeams = teamList?.filter((team) =>
     team.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
-  const filteredProjects = projectList.filter((project) =>
+  const filteredProjects = projectList?.filter((project) =>
     project.name.toLowerCase().includes(searchQuery.toLowerCase())
   );
 
@@ -195,7 +196,7 @@ export function NewChatModal({ isOpen, onClose, onConversationCreated }: NewChat
         <div className="flex-1 overflow-y-auto">
           {activeTab === 'direct' && (
             <div className="space-y-2">
-              {filteredStaff.map((staff) => (
+              {filteredStaff?.map((staff) => (
                 <div
                   key={staff.id}
                   onClick={() => setSelectedStaff(staff)}
@@ -230,7 +231,7 @@ export function NewChatModal({ isOpen, onClose, onConversationCreated }: NewChat
 
           {activeTab === 'team' && (
             <div className="space-y-2">
-              {filteredTeams.map((team) => (
+              {filteredTeams?.map((team) => (
                 <div
                   key={team.id}
                   onClick={() => setSelectedTeam(team)}
@@ -256,7 +257,7 @@ export function NewChatModal({ isOpen, onClose, onConversationCreated }: NewChat
 
           {activeTab === 'project' && (
             <div className="space-y-2">
-              {filteredProjects.map((project) => (
+              {filteredProjects?.map((project) => (
                 <div
                   key={project.id}
                   onClick={() => setSelectedProject(project)}

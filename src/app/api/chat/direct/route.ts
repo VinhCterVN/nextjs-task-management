@@ -79,37 +79,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (existingConversation) {
-      // Transform existing conversation
-      const lastMessage = existingConversation.messages[0];
-      const otherParticipant = existingConversation.participants.find(
-        (p) => p.staffId !== currentStaff.id
-      );
-
-      return NextResponse.json({
-        conversation: {
-          id: existingConversation.id,
-          type: existingConversation.type,
-          name: otherParticipant?.staff.name,
-          createdAt: existingConversation.createdAt.toISOString(),
-          updatedAt: existingConversation.updatedAt.toISOString(),
-          lastMessage: lastMessage
-            ? {
-                id: lastMessage.id,
-                content: lastMessage.content,
-                createdAt: lastMessage.createdAt.toISOString(),
-                sender: lastMessage.sender,
-              }
-            : null,
-          participants: existingConversation.participants.map((p) => ({
-            id: p.id,
-            staffId: p.staffId,
-            conversationId: p.conversationId,
-            joinedAt: p.joinedAt.toISOString(),
-            staff: p.staff,
-          })),
-        },
-        message: 'Existing conversation found',
-      });
+      return NextResponse.json({ conversationId: existingConversation.id });
     }
 
     // Create new direct conversation
@@ -120,44 +90,9 @@ export async function POST(request: NextRequest) {
           create: [{ staffId: currentStaff.id }, { staffId: targetStaffId }],
         },
       },
-      include: {
-        participants: {
-          include: {
-            staff: {
-              select: {
-                id: true,
-                name: true,
-                email: true,
-                imageUrl: true,
-                role: true,
-              },
-            },
-          },
-        },
-      },
     });
 
-    // Transform new conversation
-    const otherParticipant = conversation.participants.find((p) => p.staffId !== currentStaff.id);
-
-    return NextResponse.json({
-      conversation: {
-        id: conversation.id,
-        type: conversation.type,
-        name: otherParticipant?.staff.name,
-        createdAt: conversation.createdAt.toISOString(),
-        updatedAt: conversation.updatedAt.toISOString(),
-        lastMessage: null,
-        participants: conversation.participants.map((p) => ({
-          id: p.id,
-          staffId: p.staffId,
-          conversationId: p.conversationId,
-          joinedAt: p.joinedAt.toISOString(),
-          staff: p.staff,
-        })),
-      },
-      message: 'New conversation created',
-    });
+    return NextResponse.json({ conversationId: conversation.id });
   } catch (error) {
     console.error('Error creating direct chat:', error);
     return NextResponse.json({ error: 'Failed to create direct chat' }, { status: 500 });

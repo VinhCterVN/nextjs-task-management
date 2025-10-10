@@ -13,7 +13,18 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Search, Users, Grid3X3, List, Filter, Mail, ChevronDown, Columns } from 'lucide-react';
+import {
+  Search,
+  Users,
+  Grid3X3,
+  List,
+  Filter,
+  Mail,
+  ChevronDown,
+  Columns,
+  MessageCircle,
+} from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import axios from 'axios';
 
 type ViewMode = 'list' | 'grid' | 'columns';
@@ -35,6 +46,8 @@ export default function PeoplePage() {
   const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [selectedTeam, setSelectedTeam] = useState<string>('all');
   const [sortBy, setSortBy] = useState<'role_team' | 'name'>('role_team');
+
+  const router = useRouter();
 
   const {
     data: staff = [],
@@ -87,6 +100,10 @@ export default function PeoplePage() {
     return copy;
   }, [filtered, sortBy]);
 
+  const handleSendMessage = (userId: number) => {
+    router.push(`/chats?userId=${userId}`);
+  };
+
   const PersonCard = ({ s, compact = false }: { s: StaffLite; compact?: boolean }) => {
     return (
       <Card className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow break-inside-avoid">
@@ -118,9 +135,21 @@ export default function PeoplePage() {
                 </div>
               </div>
               <div className="mt-1 space-y-1">
-                <div className="flex items-center text-xs text-gray-500 dark:text-gray-400">
-                  <Mail className="w-3 h-3 mr-1" />
-                  <span className="truncate">{s.email}</span>
+                <div className="flex items-center justify-between w-full space-x-2">
+                  <div className="flex items-center text-xs text-gray-500 dark:text-gray-400 min-w-0 flex-1">
+                    <Mail className="w-3 h-3 mr-1 flex-shrink-0" />
+                    <span className="truncate">{s.email}</span>
+                  </div>
+
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => handleSendMessage(s.id)}
+                    className="h-6 px-2 text-xs hover:bg-gray-100 dark:hover:bg-gray-700 flex-shrink-0"
+                  >
+                    <MessageCircle className="w-3 h-3 mr-1" />
+                    Message
+                  </Button>
                 </div>
               </div>
             </div>

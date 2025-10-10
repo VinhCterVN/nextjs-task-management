@@ -15,7 +15,6 @@ export const POST = async (req: NextRequest) => {
     if (!session?.user?.email) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
-
     
     const currentStaff = await prisma.staff.findUnique({
       where: { email: session.user.email },
@@ -30,13 +29,11 @@ export const POST = async (req: NextRequest) => {
     if (!name || !email || !password) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
-
     
     const validRoles: Role[] = ['admin', 'manager', 'employee'];
     if (role && !validRoles.includes(role)) {
       return NextResponse.json({ error: 'Invalid role' }, { status: 400 });
     }
-
     
     const existingUser = await prisma.user.findUnique({
       where: { email },

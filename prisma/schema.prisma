@@ -58,11 +58,12 @@ model Staff {
   user                User                  @relation(fields: [userId], references: [id])
   tasks               Task[]                @relation("StaffTasks")
   projects            Project[]
-  teams               Team[]
-  teamId              Int?
   notes               Note[]
   Message             Message[]
   StaffOnConversation StaffOnConversation[]
+
+  teamId              Int? // This is the foreign key
+  team                Team? @relation(fields: [teamId], references: [id])
 
   @@map("staff")
 }
