@@ -103,7 +103,7 @@ export default function LandingPage() {
             <div className="flex justify-center gap-4 mb-4 items-center">
               {status === 'authenticated' && (
                 <Button variant="outline" onClick={() => (window.location.href = '/dashboard')}>
-                  <span>Dashboard</span>
+                  <span className='dark:text-white text-black'>Dashboard</span>
                 </Button>
               )}
 
@@ -111,7 +111,7 @@ export default function LandingPage() {
                 variant="outline"
                 className="hidden md:flex border-purple-500 text-purple-500 hover:bg-purple-950"
                 onClick={() => setIsModalOpen(true)}
-              >
+              >x
                 Get Started
               </Button>
               <Button
@@ -452,7 +452,7 @@ export default function LandingPage() {
             <div>
               <div className="flex items-center gap-2 mb-6">
                 <Cpu className="h-6 w-6 text-purple-500" />
-                <span className="font-bold text-xl">TechNova</span>
+                <span className="font-bold text-xl">TaskNova</span>
               </div>
               <p className="text-gray-400 mb-6">
                 Empowering innovation through technology. We build tools that help businesses thrive
@@ -510,7 +510,7 @@ export default function LandingPage() {
 
           <div className="mt-16 pt-8 border-t border-gray-800/50 flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-gray-400 text-sm">
-              &copy; {new Date().getFullYear()} TechNova. All rights reserved.
+              &copy; {new Date().getFullYear()} TranVinh - All rights reserved.
             </p>
             <div className="flex gap-6">
               <a href="#" className="text-gray-400 hover:text-white text-sm transition-colors">

@@ -47,6 +47,9 @@ import { signOut, useSession } from 'next-auth/react';
 import Image from 'next/image';
 import { SmoothCursor } from './ui/smooth-cursor';
 import { AnimatedThemeToggler } from './magicui/animated-theme-toggler';
+import { useStaff } from '@/contexts/staff-context';
+import { notifications } from '@/docs/notifications';
+import { colorOptions } from '@/docs/colorOptions';
 
 interface Project {
   id: string;
@@ -65,7 +68,8 @@ export default function DashboardLayout({
   projects,
   onAddProject,
 }: DashboardLayoutProps) {
-  const { data, status } = useSession();
+  const { status } = useSession();
+  const { staff, loading: staffLoading, error: staffError } = useStaff();
 
   const router = useRouter();
   const pathname = usePathname();
@@ -73,7 +77,7 @@ export default function DashboardLayout({
   const [newProjectColor, setNewProjectColor] = useState('bg-blue-200');
   const [isProjectDialogOpen, setIsProjectDialogOpen] = useState(false);
 
-  if (status === 'loading') {
+  if (status === 'loading' || staffLoading) {
     return (
       <div className="flex items-center justify-center h-screen">
         <Image src="/images/loading.svg" alt="Loading..." width={100} height={100} color="blue" />
@@ -83,8 +87,25 @@ export default function DashboardLayout({
 
   if (status === 'unauthenticated') redirect('/landing');
 
-  // Get current user (John Doe - people_11)
-  const currentUser = people.find((person) => person.id === 'people_11') || people[11];
+  if (staffError && staffError !== 'Staff profile not found') {
+    return (
+      <div className="flex items-center justify-center h-screen">
+        <div className="text-center">
+          <h2 className="text-xl font-semibold text-red-600 mb-2">Error Loading Profile</h2>
+          <p className="text-gray-600">{staffError}</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Use real staff data or fallback to hardcoded user
+  const currentUser = staff
+    ? {
+        name: staff.name,
+        email: staff.email,
+        imageURL: staff.imageUrl || staff.user.image,
+      }
+    : people.find((person) => person.id === 'people_11') || people[11];
 
   const sidebarItems = [
     { name: 'Dashboard', icon: BarChart3, path: '/dashboard' },
@@ -93,48 +114,9 @@ export default function DashboardLayout({
     { name: 'People', icon: Users, path: '/people' },
     { name: 'Chats', icon: MessageSquare, path: '/chats' },
     { name: 'Documents', icon: FileText, path: '/documents' },
-    // { name: "Receipts", icon: Receipt, path: "/receipts" },
   ];
 
-  const colorOptions = [
-    { name: 'Blue', value: 'bg-blue-200 dark:bg-blue-800' },
-    { name: 'Pink', value: 'bg-pink-200 dark:bg-pink-800' },
-    { name: 'Green', value: 'bg-green-200 dark:bg-green-800' },
-    { name: 'Yellow', value: 'bg-yellow-200 dark:bg-yellow-800' },
-    { name: 'Purple', value: 'bg-purple-200 dark:bg-purple-800' },
-    { name: 'Red', value: 'bg-red-200 dark:bg-red-800' },
-  ];
-
-  const notifications = [
-    {
-      id: 1,
-      title: 'New task assigned',
-      message: `${people[0].name} assigned you to 'Help DStudio get more customers'`,
-      time: '2 minutes ago',
-      unread: true,
-    },
-    {
-      id: 2,
-      title: 'Meeting reminder',
-      message: 'Kickoff Meeting starts in 30 minutes',
-      time: '28 minutes ago',
-      unread: true,
-    },
-    {
-      id: 3,
-      title: 'Task completed',
-      message: `${people[2].name} completed 'Return a package'`,
-      time: '1 hour ago',
-      unread: false,
-    },
-    {
-      id: 4,
-      title: 'Comment added',
-      message: `${people[1].name} commented on 'Plan a trip'`,
-      time: '2 hours ago',
-      unread: false,
-    },
-  ];
+  const adminItems = [{ name: 'Staff Management', icon: Users, path: '/admin/staff' }];
 
   const handleLogout = async () => {
     await signOut({ callbackUrl: '/landing' });
@@ -154,7 +136,7 @@ export default function DashboardLayout({
 
   return (
     <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
-      <SmoothCursor />
+      {/* <SmoothCursor /> */}
       {/* Sidebar */}
       <div className="w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col">
         <div className="p-6">
@@ -176,6 +158,29 @@ export default function DashboardLayout({
               {item.name}
             </button>
           ))}
+
+          {staff && staff.role === 'admin' && (
+            <>
+              <div className="border-t border-gray-200 dark:border-gray-700 my-4"></div>
+              <div className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2 px-3">
+                Admin
+              </div>
+              {adminItems.map((item) => (
+                <button
+                  key={item.name}
+                  onClick={() => router.push(item.path)}
+                  className={`w-full flex items-center px-3 py-2 mb-1 text-sm font-medium rounded-lg transition-colors ${
+                    pathname === item.path
+                      ? 'bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300'
+                      : 'text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
+                  }`}
+                >
+                  <item.icon className="w-4 h-4 mr-3" />
+                  {item.name}
+                </button>
+              ))}
+            </>
+          )}
         </nav>
 
         <div className="p-4 border-t border-gray-200 dark:border-gray-700">
@@ -278,39 +283,59 @@ export default function DashboardLayout({
             </div>
 
             <div className="flex items-center space-x-4">
-              <div className="flex items-center">
-                <Button className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800 dark:text-gray-200 rounded-r-none">
-                  <Plus className="w-4 h-4 mr-2" />
-                  New Project
-                </Button>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800 dark:text-gray-200 rounded-l-none border-l border-blue-500 dark:border-blue-600 px-2">
-                      <ChevronDown className="w-4 h-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent
-                    align="end"
-                    className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
-                  >
-                    <DropdownMenuItem className="text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700">
-                      <Folder className="w-4 h-4 mr-2" />
-                      New Folder
-                    </DropdownMenuItem>
-                    <DropdownMenuItem className="text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700">
-                      <Template className="w-4 h-4 mr-2" />
-                      From Template
-                    </DropdownMenuItem>
-                    <DropdownMenuItem className="text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700">
-                      <Import className="w-4 h-4 mr-2" />
-                      Import Project
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
+              {staff && staff.role === 'admin' && (
+                <div className="flex items-center">
+                  <Button className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800 dark:text-gray-200 rounded-r-none">
+                    <Plus className="w-4 h-4 mr-2" />
+                    New Project
+                  </Button>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button className="bg-blue-600 hover:bg-blue-700 dark:bg-blue-700 dark:hover:bg-blue-800 dark:text-gray-200 rounded-l-none border-l border-blue-500 dark:border-blue-600 px-2">
+                        <ChevronDown className="w-4 h-4" />
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent
+                      align="end"
+                      className="bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
+                    >
+                      <DropdownMenuItem className="text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700">
+                        <Folder className="w-4 h-4 mr-2" />
+                        New Folder
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700">
+                        <Template className="w-4 h-4 mr-2" />
+                        From Template
+                      </DropdownMenuItem>
+                      <DropdownMenuItem className="text-gray-900 dark:text-white hover:bg-gray-100 dark:hover:bg-gray-700">
+                        <Import className="w-4 h-4 mr-2" />
+                        Import Project
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </div>
+              )}
 
-              {/* <ThemeToggle /> */}
               <AnimatedThemeToggler />
+
+              {!staff && (
+                <div className="flex items-center gap-2">
+                  <Badge
+                    variant="secondary"
+                    className="bg-amber-100 dark:bg-amber-900 text-amber-800 dark:text-amber-300"
+                  >
+                    No staff linked
+                  </Badge>
+                  <Button
+                    onClick={handleLogout}
+                    variant="outline"
+                    className="border-red-300 text-red-600 hover:text-red-700 hover:bg-red-50 dark:border-red-700 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-900/20"
+                  >
+                    <LogOut className="w-4 h-4 mr-2" />
+                    Logout
+                  </Button>
+                </div>
+              )}
 
               <Popover>
                 <PopoverTrigger asChild>

@@ -3,6 +3,7 @@
 import type React from 'react';
 import { useState } from 'react';
 import DashboardLayout from '@/components/dashboard-layout';
+import { StaffProvider } from '@/contexts/staff-context';
 
 interface Project {
   id: string;
@@ -25,8 +26,10 @@ export default function ClientLayout({ children }: { children: React.ReactNode }
   };
 
   return (
-    <DashboardLayout projects={projects} onAddProject={handleAddProject}>
-      {children}
-    </DashboardLayout>
+    <StaffProvider>
+      <DashboardLayout projects={projects} onAddProject={handleAddProject}>
+        {children}
+      </DashboardLayout>
+    </StaffProvider>
   );
 }
